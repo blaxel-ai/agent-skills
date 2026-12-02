@@ -32,7 +32,7 @@ const skillUpdateCommand = 'npx -y skills add blaxel-ai/agent-skills -g --all';
 const skillListCommand = 'npx -y skills list -g --json';
 const requiredSupplementKeys = ['codex', 'claude', 'cursor', 'goose', 'devin'];
 const requiredHeadlessAdapters = ['codex', 'claude', 'cursor'];
-const currentPackageVersion = '0.13.1';
+const currentPackageVersion = '0.13.2';
 const requiredBasePromptSnippets = [
   'Use docs token-efficiently:',
   '## Plug-and-play setup contract',
@@ -42,7 +42,7 @@ const requiredBasePromptSnippets = [
   'install or update the official global Blaxel skills with the command in this package, then verify the installed skill list',
   'install or update the `bl` command with the official operating-system installer in this package',
   'without a terminal use `bl setup --yes`, which skips browser login',
-  'for unattended automation use an existing `BL_API_KEY` and `BL_WORKSPACE` supplied securely through the environment',
+  'for unattended automation use existing `BL_CLIENT_CREDENTIALS` (or an existing `BL_API_KEY`) and `BL_WORKSPACE` supplied securely through the environment',
   'if sign-in is needed, run `bl login` and open or present the secure browser flow',
   'wait only for the unavoidable human account-approval click, then continue automatically',
   'confirm the active workspace without inventing or changing account state',
@@ -89,7 +89,7 @@ const requiredCompactPromptSnippets = [
   'Launching this prompt authorizes this bounded Blaxel bootstrap now.',
   'Never ask for pasted tokens or API keys.',
   'bl setup --yes',
-  'For unattended automation use existing `BL_API_KEY` and `BL_WORKSPACE` from the environment.',
+  'For unattended automation use existing `BL_CLIENT_CREDENTIALS` (or an existing `BL_API_KEY`) and `BL_WORKSPACE` from the environment.',
   'This launch does not authorize project/source/dependency writes',
   '### How Blaxel powers your agents',
   '### What you can build on Blaxel',
@@ -431,7 +431,8 @@ for (const snippet of [
   'curl -fsSL https://blaxel.ai/install.sh | sh',
   'irm https://blaxel.ai/install.ps1 | iex',
   'bl setup --yes',
-  '`BL_API_KEY` and `BL_WORKSPACE` supplied securely through the environment',
+  '`BL_CLIENT_CREDENTIALS` (or an existing `BL_API_KEY`) and `BL_WORKSPACE`',
+  'supplied securely through the environment; commands use them directly',
   'Never ask the user to paste auth headers, tokens, API keys, credentials, or secrets into chat.',
   'Launch consent covers bounded Blaxel tool setup only, not project writes or Blaxel resource creation.',
 ]) {
@@ -499,7 +500,8 @@ for (const snippet of [
   "does\nnot authorize project writes or Blaxel resource creation.",
   `Current package (${manifest.version}):`,
   '- `0.13.0`: words the launch contract for any launcher',
-  `- \`${manifest.version}\`: uses the official OS installers and \`bl setup\``,
+  '- `0.13.1`: uses the official OS installers and `bl setup`',
+  `- \`${manifest.version}\`: names service account client credentials`,
   'node scripts/verify-onboarder-skill-commands.mjs',
 ]) {
   if (!readme.includes(snippet)) {

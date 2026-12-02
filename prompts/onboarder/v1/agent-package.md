@@ -42,10 +42,10 @@ bl setup
 Without a terminal, use `bl setup --yes`; setup skips browser login there.
 Check existing sign-in first. If needed, run `bl login`, open or present the
 secure browser URL, and continue after account approval. Verify the selected
-workspace rather than inventing one. For unattended automation, use an existing
-`BL_API_KEY` and `BL_WORKSPACE` supplied securely through the environment;
-commands use them directly. Never ask for pasted secrets or write them to agent
-configuration.
+workspace rather than inventing one. For unattended automation, use existing
+`BL_CLIENT_CREDENTIALS` (or an existing `BL_API_KEY`) and `BL_WORKSPACE`
+supplied securely through the environment; commands use them directly. Never
+ask for pasted secrets or write them to agent configuration.
 
 Verify setup:
 
