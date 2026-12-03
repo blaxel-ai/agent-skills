@@ -1,6 +1,6 @@
 ---
 name: blaxel-cli
-description: Manage Blaxel resources from the command line using the bl CLI. Deploy agents, sandboxes, jobs, and MCP servers. Also installs the Blaxel CLI if not present.
+description: Manage Blaxel resources from the command line using the bl CLI. Deploy agents, sandboxes, jobs, and MCP servers. Also installs the Blaxel CLI if not present, and undoes the Blaxel install.
 allowed-tools: Bash(bl:*), Bash(curl:*)
 ---
 
@@ -92,6 +92,33 @@ bl workspaces --current
 
 Treat empty workspace output as incomplete sign-in.
 
+## Uninstalling Blaxel
+
+To undo the Blaxel install on this machine, use `bl uninstall` rather than
+deleting skill folders or editing agent configuration by hand. It needs a `bl`
+version that has `bl uninstall`; run `bl uninstall --help` to check, and
+`bl upgrade` if it is missing.
+
+```bash
+bl uninstall --dry-run   # List what it would remove; change nothing
+bl uninstall --yes       # Remove without asking; needed without a terminal
+```
+
+It removes the Blaxel agent skills and MCP servers that `bl setup`, `bl skills`
+and `bl mcp` added to coding agents, and turns off their automatic updates so
+upgrades and the install scripts do not add them back. It removes only what
+Blaxel wrote and nobody changed: edited MCP entries, edited skills and skills
+managed by another tool are kept and listed. `--skip-mcp` and `--skip-skills`
+narrow it. In a terminal it lists and asks; without a terminal and without
+`--yes` it only lists. Show the user the `--dry-run` list before you run
+`--yes`.
+
+It never deletes the running `bl`. It ends by printing the commands that remove
+the CLI for how it was installed (Homebrew, `install.sh`, or `install.ps1` on
+Windows). Run those only if the user also wants the CLI gone; one of them
+deletes `~/.blaxel`, which holds their Blaxel logins. `bl setup` adds everything
+back.
+
 ## Global Flags
 
 All commands support these flags:
@@ -106,11 +133,11 @@ All commands support these flags:
 
 ## Non-Interactive Mode
 
-`bl new`, `bl deploy`, `bl push` and `bl setup` prompt for input; add `-y` or
-`--yes` to skip the prompts in non-interactive / no-TTY environments (scripts,
-CI, agents). The flag does not stand in for the user's approval. Other commands
-have no such flag, and `bl delete` never prompts (see "Deleting resources"
-above).
+`bl new`, `bl deploy`, `bl push`, `bl setup` and `bl uninstall` prompt for
+input; add `-y` or `--yes` to skip the prompts in non-interactive / no-TTY
+environments (scripts, CI, agents). The flag does not stand in for the user's
+approval. Other commands have no such flag, and `bl delete` never prompts (see
+"Deleting resources" above).
 
 ## Available Commands
 
