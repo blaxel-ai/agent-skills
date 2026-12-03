@@ -20,23 +20,16 @@ Docs: https://docs.blaxel.ai
 
 ## Authentication
 
-The SDK authenticates using these sources in priority order:
-
-1. Blaxel CLI, when logged in
-2. Environment variables in `.env` file (`BL_WORKSPACE`, `BL_API_KEY`)
-3. System environment variables
-4. Blaxel configuration file (`~/.blaxel/config.yaml`)
-
-Log in locally (recommended for development):
+Sign in once with the Blaxel CLI:
 ```shell
 bl login YOUR-WORKSPACE
 ```
 
-Or set environment variables (for remote/CI environments):
-```shell
-export BL_WORKSPACE=your-workspace
-export BL_API_KEY=your-api-key
-```
+The SDK reuses that OAuth login from `~/.blaxel/config.yaml` and refreshes it, so code needs no API key. Never create, request or paste one.
+
+For unattended runs (CI, servers not hosted on Blaxel), use a service account's client credentials from the environment: `BL_CLIENT_CREDENTIALS` (base64 of `client_id:client_secret`) with `BL_WORKSPACE`. Use `BL_API_KEY` only if the user already set one. Never write either into code or files.
+
+Environment variables override the CLI login: `BL_API_KEY` first, then `BL_CLIENT_CREDENTIALS`. The TypeScript SDK also reads them from a `.env` file in the working directory, ahead of the shell environment. If a stray `BL_API_KEY` overrides a login you mean to use, unset it or ask the user to remove it.
 
 When running on Blaxel itself, authentication is automatic.
 
@@ -50,7 +43,7 @@ Deletes are permanent, and workspaces are often shared: code that deletes can re
 
 The same rules hold when you delete from the command line: one `bl delete` per resource, with its exact name. `bl delete` never asks for confirmation and has no `--yes` or `-y` flag, so get the confirmation a tier needs from the user before you run it.
 
-Test against a scratch workspace with an API key scoped to it, and treat any workspace you did not create as read-only unless the user says otherwise. In tests and scripts, record each name as you create it, delete exactly those names, and give sandboxes a `ttl` so a cleanup that never runs leaves nothing behind:
+Test against a scratch workspace, selected with `bl login SCRATCH-WORKSPACE` or with a service account's client credentials for it, and treat any workspace you did not create as read-only unless the user says otherwise. In tests and scripts, record each name as you create it, delete exactly those names, and give sandboxes a `ttl` so a cleanup that never runs leaves nothing behind:
 
 ```typescript
 const created: string[] = [];

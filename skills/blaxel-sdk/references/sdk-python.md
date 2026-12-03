@@ -12,22 +12,17 @@ pip install blaxel
 
 ## Authentication
 
-The SDK authenticates with your Blaxel workspace using these sources (in priority order):
-
-1. Blaxel CLI, when logged in
-2. Environment variables in `.env` file (`BL_WORKSPACE`, `BL_API_KEY`)
-3. System environment variables
-4. Blaxel configuration file (`~/.blaxel/config.yaml`)
-
-When developing locally, the recommended method is to just log in to your workspace with the Blaxel CLI:
+When developing locally, log in to your workspace with the Blaxel CLI:
 
 ```bash
 bl login YOUR-WORKSPACE
 ```
 
-This allows you to run Blaxel SDK functions that will automatically connect to your workspace without additional setup. When you deploy on Blaxel, this connection persists automatically.
+The SDK reuses this OAuth login from `~/.blaxel/config.yaml` and refreshes it, so Blaxel SDK functions connect to your workspace without additional setup or an API key. When you deploy on Blaxel, this connection persists automatically.
 
-When running Blaxel SDK from a remote server that is not Blaxel-hosted, we recommend using environment variables as described in the third option above.
+When running Blaxel SDK from a remote server that is not Blaxel-hosted, set `BL_WORKSPACE` and `BL_CLIENT_CREDENTIALS` (base64 of a service account's `client_id:client_secret`) as environment variables.
+
+Environment variables take priority over the CLI login: `BL_API_KEY` first, then `BL_CLIENT_CREDENTIALS`. Unset a stray `BL_API_KEY` to use the login.
 
 ## Usage
 

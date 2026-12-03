@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "blaxel-onboarder",
-  "version": "0.13.1",
-  "updatedAt": "2026-10-06",
+  "version": "0.13.2",
+  "updatedAt": "2026-12-02",
   "skillInstallCommand": "npx -y skills add blaxel-ai/agent-skills -g --all",
   "skillUpdateCommand": "npx -y skills add blaxel-ai/agent-skills -g --all",
   "skillListCommand": "npx -y skills list -g --json",
@@ -16,9 +16,9 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "basePrompt": "2f77c983c3d727978cd55655ab99d5ec326d1c1b75eec79cc508d5880fc9d507",
-    "agentPackage": "8eae14d7784eba04c1aafd7e6a23a2f7922b37edbdb849dab7987a91894f0fff",
-    "compactPrompt": "a7537dbc622805e10f678ae8d5da238e5aa9ae3573126c7e6905dfe9a203f629",
+    "basePrompt": "64f9039fef53134471af851fc451be6fa318ecb59e952949a5d7698020911446",
+    "agentPackage": "465c0d7b5a2c9bcf4f22eeff65187a36c904203c8fcf809a98f805031ac10b26",
+    "compactPrompt": "ebc35bbe018a31048ab8d4bf4d68b805ec4a8a2aa6a58143531e2cc5fc3eb3a7",
     "supplements": {
       "codex": "23896bca1d809d8587af2aaf85a3a36fafd724374b1dcb78a034af4bab3f428c",
       "claude": "108546575b954ce30ab740466304bf94306769092a8dce41183d12c76c159b31",

@@ -32,11 +32,11 @@ follow its tier:
    loop. The bulk `jq` examples in older `bl delete --help` output and
    [references/delete.md](references/delete.md) are not for agents.
 
-Test in a scratch workspace with an API key scoped to it, and treat any
-workspace you did not create as read-only unless the user says otherwise.
-`bl delete` never asks for confirmation and has no `--yes` or `-y` flag: it
-deletes as soon as it runs, so get the confirmation a tier needs from the user
-before you run it.
+Test in a scratch workspace, selected with `bl login SCRATCH-WORKSPACE` or with
+a service account's client credentials for it, and treat any workspace you did
+not create as read-only unless the user says otherwise. `bl delete` never asks
+for confirmation and has no `--yes` or `-y` flag: it deletes as soon as it runs,
+so get the confirmation a tier needs from the user before you run it.
 
 ## Prerequisites
 
@@ -76,9 +76,12 @@ secure browser URL, and continue after the user approves it. Confirm the
 selected workspace from command output; do not guess a workspace name or ask for
 pasted credentials.
 
-For unattended automation, use an existing `BL_API_KEY` and `BL_WORKSPACE`
-supplied securely through the environment. Commands can use these directly; do
-not start browser login or persist the key in agent configuration.
+Sign in with `bl login` (browser OAuth) by default. Never create, request or
+paste an API key. For unattended automation, use a service account's client
+credentials from the environment: `BL_CLIENT_CREDENTIALS` (base64 of
+`client_id:client_secret`) with `BL_WORKSPACE`. Use `BL_API_KEY` only if the
+user already set one. Commands use these variables directly; do not start
+browser login, and never write them into agent configuration or files.
 
 Verify the installed command and active workspace:
 
