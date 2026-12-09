@@ -1,6 +1,6 @@
 {
   "name": "blaxel",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Blaxel agent skills and MCP server for building and deploying AI workloads. Includes the Blaxel SDK skill for creating cloud sandboxes and deploying agents, the Blaxel CLI skill for managing Blaxel resources from the command line, and the hosted Blaxel MCP server for managing workspace resources.",
   "author": {
     "name": "Blaxel",
@@ -10,6 +10,8 @@
   "homepage": "https://docs.blaxel.ai",
   "repository": "https://github.com/blaxel-ai/agent-skills",
   "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://blaxel.ai/legal/privacy",
   "keywords": ["sandbox", "microvm", "compute", "isolation", "security", "agent", "volume", "firecracker", "cli"],
   "mcpServers": "./.mcp.json"
 }

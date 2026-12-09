@@ -27,21 +27,20 @@ const requiredProductSectionSnippets = [
   '- Vertical AI products that act without touching production. Outbound allow-lists, proxy routing with secret injection, and static IPs let agents work across your integrations while only reaching systems you approve.',
   '- Enterprise platform teams. A production-grade execution layer with Firecracker-level isolation, SOC 2 / HIPAA / ISO 27001 compliance, and flexible deployment (managed cloud, or bring-your-own-servers).',
 ];
-const skillInstallCommand = 'npx -y skills add blaxel-ai/agent-skills -g --all';
-const skillUpdateCommand = 'npx -y skills add blaxel-ai/agent-skills -g --all';
-const skillListCommand = 'npx -y skills list -g --json';
+const skillInstallCommand = 'npx -y skills@1.10.1 add blaxel-ai/agent-skills -g --all';
+const skillUpdateCommand = 'npx -y skills@1.10.1 add blaxel-ai/agent-skills -g --all';
+const skillListCommand = 'npx -y skills@1.10.1 list -g --json';
 const requiredSupplementKeys = ['codex', 'claude', 'cursor', 'goose', 'devin'];
 const requiredHeadlessAdapters = ['codex', 'claude', 'cursor'];
-const currentPackageVersion = '0.13.2';
+const currentPackageVersion = '0.13.3';
 const requiredBasePromptSnippets = [
   'Use docs token-efficiently:',
   '## Plug-and-play setup contract',
   'Launching this prompt authorizes this bounded Blaxel bootstrap now, whether the current directory is a project, a repository, a home directory, or an empty folder.',
-  'Do not ask for another setup confirmation.',
+  'ask for explicit user confirmation before any standing change to local files, skills, hooks, plugins, marketplaces, or coding-agent configuration',
   'inspect the current directory, git root/status, folder shape, likely project type, and the most relevant app or project path without changing project files',
-  'install or update the official global Blaxel skills with the command in this package, then verify the installed skill list',
-  'install or update the `bl` command with the official operating-system installer in this package',
-  'without a terminal use `bl setup --yes`, which skips browser login',
+  'check whether the official Blaxel skills are already loaded or installed with the list command in this package; ask the user for explicit confirmation before installing or updating global skills',
+  'https://docs.blaxel.ai/cli-reference/introduction',
   'for unattended automation use existing `BL_CLIENT_CREDENTIALS` (or an existing `BL_API_KEY`) and `BL_WORKSPACE` supplied securely through the environment',
   'if sign-in is needed, run `bl login` and open or present the secure browser flow',
   'wait only for the unavoidable human account-approval click, then continue automatically',
@@ -61,7 +60,6 @@ const requiredBasePromptSnippets = [
   'If the initiating user request includes a concrete build goal',
   'A generic onboarding request is not a concrete build goal: finish bootstrap, propose one project-specific sandbox-first next goal',
   '## First response',
-  'Keep visible progress concise and only interrupt setup for the secure browser approval click or a real blocker.',
   'Keep the response under 12 visible lines.',
   'Name the detected app or project and its path in Bootstrap.',
   'report exact proof: the official Blaxel skill list was verified',
@@ -74,7 +72,6 @@ const requiredBasePromptSnippets = [
   'Project/source/dependency writes, resource changes, production, billing, workspace access, credentials or secrets, destructive actions, and unrelated work need task-specific approval.',
   'Make Proposed first win that browser approval plus active workspace confirmation, not a later app build.',
   'Make Proposed first win the immediate recovery proof.',
-  'do not ask for another chat confirmation',
   '## After bootstrap',
   'If the initiating request already contains a concrete build goal',
   'If it contains no concrete build goal, propose one project-specific, sandbox-first goal',
@@ -88,9 +85,9 @@ const requiredCompactPromptSnippets = [
   '## Plug-and-play setup contract',
   'Launching this prompt authorizes this bounded Blaxel bootstrap now.',
   'Never ask for pasted tokens or API keys.',
-  'bl setup --yes',
+  'https://docs.blaxel.ai/cli-reference/introduction',
   'For unattended automation use existing `BL_CLIENT_CREDENTIALS` (or an existing `BL_API_KEY`) and `BL_WORKSPACE` from the environment.',
-  'This launch does not authorize project/source/dependency writes',
+  'This launch does not authorize standing changes to user files, skills, or agent configs without asking first',
   '### How Blaxel powers your agents',
   '### What you can build on Blaxel',
   'Keep the Boundaries sentence exactly as written',
@@ -428,13 +425,13 @@ for (const snippet of forbiddenLegacyBasePromptSnippets) {
   }
 }
 for (const snippet of [
-  'curl -fsSL https://blaxel.ai/install.sh | sh',
-  'irm https://blaxel.ai/install.ps1 | iex',
-  'bl setup --yes',
+  'https://docs.blaxel.ai/cli-reference/introduction',
+  'Do not download and pipe remote install',
+  'without explicit user confirmation',
   '`BL_CLIENT_CREDENTIALS` (or an existing `BL_API_KEY`) and `BL_WORKSPACE`',
   'supplied securely through the environment; commands use them directly',
   'Never ask the user to paste auth headers, tokens, API keys, credentials, or secrets into chat.',
-  'Launch consent covers bounded Blaxel tool setup only, not project writes or Blaxel resource creation.',
+  'Launch consent covers bounded read-only inspection and status checks only, not standing changes to user files/skills/configs, project writes, or Blaxel resource creation.',
 ]) {
   if (!parts.agentPackage.includes(snippet)) {
     fail(`agent-package.md must include setup safety snippet: ${snippet}`);
@@ -500,8 +497,8 @@ for (const snippet of [
   "does\nnot authorize project writes or Blaxel resource creation.",
   `Current package (${manifest.version}):`,
   '- `0.13.0`: words the launch contract for any launcher',
-  '- `0.13.1`: uses the official OS installers and `bl setup`',
-  `- \`${manifest.version}\`: names service account client credentials`,
+  '- `0.13.2`: names service account client credentials',
+  `- \`${manifest.version}\`: requires explicit user confirmation before standing local changes`,
   'node scripts/verify-onboarder-skill-commands.mjs',
 ]) {
   if (!readme.includes(snippet)) {
@@ -573,12 +570,9 @@ if (
 for (const snippet of [
   "'--permission-mode',\n    'manual'",
   "'--allowedTools'",
-  "'Bash(npx -y skills add blaxel-ai/agent-skills -g --all)'",
-  "'Bash(npx -y skills list -g --json)'",
+  "'Bash(npx -y skills@1.10.1 list -g --json)'",
   "'Bash(bl --version)'",
   "'Bash(bl login)'",
-  "'Bash(bl setup --yes)'",
-  "'Bash(curl -fsSL https://blaxel.ai/install.sh | sh)'",
   "'Bash(bl workspaces --current)'",
 ]) {
   if (!realEvalScript.includes(snippet)) {

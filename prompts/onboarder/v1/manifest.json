@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "blaxel-onboarder",
-  "version": "0.13.2",
-  "updatedAt": "2026-12-02",
-  "skillInstallCommand": "npx -y skills add blaxel-ai/agent-skills -g --all",
-  "skillUpdateCommand": "npx -y skills add blaxel-ai/agent-skills -g --all",
-  "skillListCommand": "npx -y skills list -g --json",
+  "version": "0.13.3",
+  "updatedAt": "2026-12-09",
+  "skillInstallCommand": "npx -y skills@1.10.1 add blaxel-ai/agent-skills -g --all",
+  "skillUpdateCommand": "npx -y skills@1.10.1 add blaxel-ai/agent-skills -g --all",
+  "skillListCommand": "npx -y skills@1.10.1 list -g --json",
   "docs": [
     "https://docs.blaxel.ai/llms.txt",
     "https://docs.blaxel.ai/llms-full.txt",
@@ -16,15 +16,15 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "basePrompt": "64f9039fef53134471af851fc451be6fa318ecb59e952949a5d7698020911446",
-    "agentPackage": "465c0d7b5a2c9bcf4f22eeff65187a36c904203c8fcf809a98f805031ac10b26",
-    "compactPrompt": "ebc35bbe018a31048ab8d4bf4d68b805ec4a8a2aa6a58143531e2cc5fc3eb3a7",
+    "basePrompt": "370931476ea9aa60691a3f434d9c3ff8e6e18ae9193c61732f54c7662c93181b",
+    "agentPackage": "31c00546652ae077921f04deda5084558917b85e60ca204756d7eb33320b61b9",
+    "compactPrompt": "851961908a795dc3512591bafae8f9f9cd007746a5b018039c6d6edd25df4f09",
     "supplements": {
-      "codex": "23896bca1d809d8587af2aaf85a3a36fafd724374b1dcb78a034af4bab3f428c",
-      "claude": "108546575b954ce30ab740466304bf94306769092a8dce41183d12c76c159b31",
-      "cursor": "ceb3cc3be615a61e3611af54b94857abd8120a0d2fc2767275dfb63fdb6e7a6c",
-      "goose": "6afb35c8d765739d4f1ddb6f665b9cd6300226b395cdc6998e33c6982a10a286",
-      "devin": "710ac29c002fbeace25f4fb11cc87d8d3dcb383d0c754f6e1e948a47ca233a06"
+      "codex": "3713a711310981b61e6d127df4970dfdc888e1b5cbee93e1dfcf8aeb40b02652",
+      "claude": "990aa77c3f868e54c6cd5930065d4bc1ae49857b68dd66945027f06f424ac9d6",
+      "cursor": "31d834f681fdc8ae4f74c17bd1515e7c1bdbdf03aeaf782395ef1c98af5664e3",
+      "goose": "6225d848a6cecfdc51519f78ef8e5cc180a3512cbbbf9c2baee2a102596b0699",
+      "devin": "fc956ca2938d36628703de844d939ca61db743d8a9eff5cebdff8bb24082998a"
     }
   },
   "files": {

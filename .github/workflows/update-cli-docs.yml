@@ -29,7 +29,20 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
 
       - name: Install Blaxel CLI
-        run: curl -fsSL https://blaxel.ai/install.sh | sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          gh release download --repo blaxel-ai/toolkit --dir "$tmp_dir" \
+            --pattern 'blaxel_Linux_x86_64.tar.gz' \
+            --pattern 'blaxel_*_checksums.txt'
+          (cd "$tmp_dir" && grep '  blaxel_Linux_x86_64\.tar\.gz$' blaxel_*_checksums.txt | sha256sum -c -)
+          tar -xzf "$tmp_dir/blaxel_Linux_x86_64.tar.gz" -C "$tmp_dir" blaxel
+          install -d "$HOME/.local/bin"
+          install -m 0755 "$tmp_dir/blaxel" "$HOME/.local/bin/bl"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Verify CLI
         run: bl version
