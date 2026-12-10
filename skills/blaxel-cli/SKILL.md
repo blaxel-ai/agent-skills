@@ -77,27 +77,12 @@ Treat empty workspace output as incomplete sign-in.
 If Blaxel was installed as a Claude Code plugin, remove it through Claude Code's
 plugin manager (`/plugin uninstall blaxel`).
 
-If the user explicitly asks to undo a local `bl` CLI configuration on this
-machine, use `bl uninstall` rather than deleting skill folders or editing agent
-configuration by hand. First check `bl uninstall --help`; if the user's `bl`
-version predates `bl uninstall`, ask the user to update the CLI themselves
-following https://docs.blaxel.ai/cli-reference/introduction.
-
-Always run `--dry-run` first, show the user the exact list of changes, and wait
-for their explicit confirmation before running `--yes`:
-
-```bash
-bl uninstall --dry-run   # List what it would remove; change nothing
-bl uninstall --yes       # Run only after the user confirms the --dry-run list
-```
-
-`bl uninstall` removes only Blaxel-managed local skill and MCP entries that the
-user has not edited: edited MCP entries, edited skills, and skills managed by
-another tool are kept and listed. `--skip-mcp` and `--skip-skills` narrow what
-it touches. It never deletes the running `bl` binary; it prints the removal
-commands for how the CLI was installed (for example Homebrew or the OS install
-path). Run those only if the user explicitly asks to remove the CLI and
-`~/.blaxel` credentials as well.
+To clear stored local credentials for a workspace without affecting deployed
+resources, run `bl logout WORKSPACE` (or `bl logout` interactively) once the
+user asks to sign out. If the user asks to remove the standalone `bl` CLI or
+local coding-agent configuration, have them remove it through the method they
+used to install it (for example Homebrew) and do not modify local configuration,
+skills, MCP settings, or binaries without explicit user confirmation.
 
 ## Global Flags
 
@@ -113,12 +98,12 @@ All commands support these flags:
 
 ## Non-Interactive Mode
 
-`bl new`, `bl deploy`, `bl push`, and `bl uninstall` prompt for input; add `-y`
-or `--yes` to skip interactive prompts in non-interactive / no-TTY environments
-(scripts, CI, agents). The flag does not stand in for the user's approval: never
-run commands that modify local configuration, skills, MCP settings, or binaries
-without explicit user confirmation. Other commands have no such flag, and
-`bl delete` never prompts (see "Deleting resources" above).
+`bl new`, `bl deploy`, and `bl push` prompt for input; add `-y` or `--yes` to
+skip interactive prompts in non-interactive / no-TTY environments (scripts, CI,
+agents). The flag does not stand in for the user's approval: never run commands
+that modify local configuration, skills, MCP settings, or binaries without
+explicit user confirmation. Other commands have no such flag, and `bl delete`
+never prompts (see "Deleting resources" above).
 
 ## Available Commands
 
