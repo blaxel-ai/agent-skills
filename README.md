@@ -1,29 +1,52 @@
-# Blaxel Skills
+# Blaxel Plugin and Agent Skills
 
-Agent skills for building and deploying AI workloads on Blaxel.
+Official Blaxel plugin for building and deploying AI workloads on Blaxel.
 
-## CLI skills update channel
+The plugin bundles:
+- **`blaxel-sdk` skill**: Guidance for creating perpetual cloud sandboxes (microVMs), running code, exposing live preview URLs, using shared Agent Drives and Volumes, and deploying AI agents, MCP servers, and batch jobs with the TypeScript (`@blaxel/core`) and Python (`blaxel`) SDKs.
+- **`blaxel-cli` skill**: Reference and safety guardrails for managing Blaxel cloud resources with the user-installed `bl` CLI.
+- **Hosted Blaxel MCP server**: Connects over HTTPS to `https://api.blaxel.ai/v0/mcp` using OAuth 2.1 discovery so you can inspect and manage workspace resources after signing in.
 
-The CLI update channel uses a small static manifest at
-`releases/skills-manifest.json` on the reviewed `main` branch. It names a full Git
-revision, the immutable `skills-<revision>` GitHub release bundle, its SHA-256,
-and the minimum compatible CLI version. The checksum checks download integrity;
-publisher trust comes from the CLI's fixed HTTPS origin and repository review.
+## Security and Behavior Disclosure
 
-The **Prepare skills bundle** workflow runs only on `main`. By default it builds,
-tests and uploads an artifact without publishing. Maintainers may explicitly
-select `publish_bundle` to create a new revision release; the workflow refuses
-to replace an existing release. Keep release tags and assets unchanged. To
-promote the channel, submit the generated `skills-manifest.json` as
-`releases/skills-manifest.json` in a separate reviewed PR after confirming the
-bundle is downloadable and the specified CLI version is released. Choose the
-oldest released version that supports the bundle, not a development build.
+- **Network connections**: The bundled MCP server connects only to `https://api.blaxel.ai/v0/mcp` using OAuth 2.1. The skills reference documentation at `https://docs.blaxel.ai`.
+- **No self-updating or remote script execution**: This plugin never downloads or executes remote install scripts, never replaces its own code or skills after installation, and leaves plugin updates to Claude Code's plugin manager.
+- **No silent configuration changes**: Skills require explicit user confirmation before modifying local files, hooks, plugins, marketplaces, skills, or coding-agent configuration, and follow strict confirmation tiers before deleting cloud resources.
+- **Privacy and support**: [Privacy Policy](https://blaxel.ai/legal/privacy) · [Documentation](https://docs.blaxel.ai) · Support: `support@blaxel.ai`
 
-The initial bundle must be published only after the toolkit updater and this
-release tooling have been reviewed and merged. Until a channel manifest is
-promoted, the updater treats its absence as an initial rollout skip; existing
-installation paths continue to work. No bundle or channel publication is
-performed by merging this tooling alone.
+## Installation
+
+### Claude Code
+
+Install the plugin in one step (Claude Code 2.1.275 or later):
+
+```shell
+/plugin install blaxel --marketplace blaxel-ai/agent-skills
+```
+
+Then run `/mcp` in Claude Code and sign in to the `plugin:blaxel:blaxel` server via OAuth 2.1.
+
+To uninstall:
+
+```shell
+/plugin uninstall blaxel
+```
+
+### Optional `bl` CLI prerequisite
+
+To use the `blaxel-cli` skill, install the `bl` CLI yourself by following the [Blaxel CLI installation guide](https://docs.blaxel.ai/cli-reference/introduction) or [Get Started](https://docs.blaxel.ai/Get-started), then sign in with `bl login`.
+
+### Other coding agents
+
+For Codex, Cursor, and other supported clients, see [Skills and MCP setup](https://docs.blaxel.ai/skills-mcp).
+
+## Maintainer Tooling
+
+### CLI skills bundle tooling
+
+The standalone `bl` CLI release workflow uses a static manifest at `releases/skills-manifest.json` on the reviewed `main` branch. It names a full Git revision, the immutable `skills-<revision>` GitHub release bundle, its SHA-256 checksum, and the minimum compatible CLI version. This workflow applies only to standalone `bl` CLI distributions: plugin installations remain owned exclusively by the plugin manager and never self-update through this channel.
+
+The **Prepare skills bundle** workflow runs only on `main`. By default it builds, tests and uploads an artifact without publishing. Maintainers may explicitly select `publish_bundle` to create a new revision release; the workflow refuses to replace an existing release. Keep release tags and assets unchanged. To promote a release, submit the generated `skills-manifest.json` as `releases/skills-manifest.json` in a separate reviewed PR after confirming the bundle is downloadable and the specified CLI version is released. Choose the oldest released version that supports the bundle, not a development build.
 
 Build and validate locally without publishing:
 
@@ -33,30 +56,17 @@ python3 scripts/skills_bundle.py build --output /tmp/blaxel-skills-bundle --mini
 python3 scripts/skills_bundle.py validate --manifest /tmp/blaxel-skills-bundle/skills-manifest.json --bundle /tmp/blaxel-skills-bundle/skills.tar.gz
 ```
 
-The local example's version exercises the format; it does not claim that the
-updater is already released in that CLI. Bundle generation reads committed
-files at `HEAD` (or `--revision`), so uncommitted skill edits are not released.
-Archives and extraction are capped at 32 MiB and 64 MiB, with 10,000 entries.
+Bundle generation reads committed files at `HEAD` (or `--revision`), so uncommitted skill edits are not released. Archives and extraction are capped at 32 MiB and 64 MiB, with 10,000 entries.
 
-Repository maintainers own bundle publication, minimum-version selection and
-channel promotion. Roll back with a reviewed manifest change to a previously
-verified compatible bundle; never edit that bundle. CLI versions that include
-the updater can pause automatic updates with `bl skills autoupdate off`, inspect revisions and skips with
-`bl skills status`, and explicitly refresh with `bl skills update`. Manual
-refresh bypasses the saved preference, while preserving edited or externally
-managed folders. Explicit install and setup can also refresh skills. CLI/MCP
-checks share one machine state and run at most once
-every six hours; offline failures wait for the next slot. Plugin installations
-remain owned by the plugin manager. Agents may retain loaded instructions for
-the current conversation, so restart the agent to load updated skills.
+### Onboarder prompt package
 
-## Onboarder prompt package
+This section covers the standalone Blaxel Console onboarding prompt package
+(used outside the Claude Code plugin; not loaded or executed by the plugin).
 
 Controlplane consumes the current onboarding prompt package from this repo's
 protected `main` branch. That branch is the reviewed release channel for
 onboarding instructions, so prompt-only fixes publish without a controlplane
-repin. The prompt's install/update command likewise installs the latest skills
-from `main` with `--all`.
+repin.
 
 Merging to `main` changes the prompt and commands shown by the hosted dashboard.
 Treat changes under `prompts/onboarder/v1/` as code: review them, keep the Verify
@@ -76,7 +86,7 @@ when the package carries the other, so release the controlplane side of a
 marker change first. Keep the marker and the bundled fallback semantically
 aligned whenever the onboarding contract changes.
 
-Current package (0.13.2):
+Current package (0.13.3):
 
 - Manifest: [`prompts/onboarder/v1/manifest.json`](prompts/onboarder/v1/manifest.json)
 - Base prompt: [`prompts/onboarder/v1/prompt.md`](prompts/onboarder/v1/prompt.md)
@@ -84,10 +94,11 @@ Current package (0.13.2):
 - Compact prompt for size-limited links (Cursor): [`prompts/onboarder/v1/compact-prompt.md`](prompts/onboarder/v1/compact-prompt.md)
 - Supplements: [`prompts/onboarder/v1/supplements/`](prompts/onboarder/v1/supplements/)
 
-### Version history
+#### Version history
 
+- `0.13.3`: requires explicit user confirmation before standing local changes, removes remote install-script execution in favor of CLI docs links, and pins the `skills` CLI version.
 - `0.13.2`: names service account client credentials (`BL_CLIENT_CREDENTIALS`) as the unattended automation path, with an existing `BL_API_KEY` as the fallback.
-- `0.13.1`: uses the official OS installers and `bl setup`, with browser login for agents and existing environment credentials for unattended automation.
+- `0.13.1`: aligned authentication on browser login for agents and existing environment credentials for unattended automation.
 - `0.13.0`: words the launch contract for any launcher instead of the dashboard alone, moves the compact Cursor prompt into the package with integrity and Cursor link checks, and adds Goose and Devin Desktop supplements.
 - `0.12.0`: makes protected `main` the dashboard release channel, adds per-file integrity checks for atomic package loading, fixes fresh-environment skill verification, and adds a real isolated install/list CI smoke test.
 - `0.11.0`: makes dashboard launch informed consent for bounded end-to-end setup, adds the approved product sections to every full payload, and hardens project/path, proof, browser-gate, approval-boundary, and filesystem evaluation.
@@ -124,14 +135,14 @@ Useful local profiles:
 
 - `local-no-auth`: isolated home with Blaxel auth env removed; setup may reach the secure browser-approval gate.
 - `local-env-auth`: isolated home using `BL_WORKSPACE` and `BL_API_KEY`.
-- `local-missing-bl`: hides the `bl` command to evaluate automatic installation and version proof.
-- `local-missing-skills`: starts without visible global skills to evaluate automatic installation and list proof.
-- `local-outdated-bl`: records whether the observed `bl version` reports an upgrade for setup to apply.
+- `local-missing-bl`: hides the `bl` command to evaluate missing-CLI detection and install-docs guidance.
+- `local-missing-skills`: starts without visible global skills to evaluate skill inventory checks and confirmation behavior.
+- `local-outdated-bl`: records whether the observed `bl version` reports an available update.
 
 Headless adapters are built in for Codex CLI, Claude Code, and Cursor Agent.
 To execute a real eval, add `--run` and the explicit live-run acknowledgement
-printed by the plan. A real run may call a model, install/update Blaxel tools in
-an isolated home, and open secure browser login. The generic eval prompt does
+printed by the plan. A real run may call a model and open secure browser login.
+The generic eval prompt does
 not authorize project writes or Blaxel resource creation.
 
 Prepare the desktop GUI eval packet for the full manifest payload:
@@ -146,44 +157,3 @@ and `scorecard.md` while driving the apps with Computer Use. The compact Cursor
 deeplink prompt is a separate payload, `compact-prompt.md`. The verify script
 checks that it fits Cursor's link with the package section and the Cursor
 supplement appended; this desktop packet does not cover it.
-
-Check or refresh global Blaxel skills:
-
-```shell
-npx -y skills list -g --json
-npx -y skills add blaxel-ai/agent-skills -g --all
-```
-
-## Installation
-
-The plugin bundles two skills (`blaxel-sdk`, `blaxel-cli`) and the hosted Blaxel MCP server
-at `https://api.blaxel.ai/v0/mcp`. The MCP server signs clients in with OAuth 2.1, so
-authenticate once after installing.
-
-### Claude Code plugin
-```shell
-claude plugin marketplace add blaxel-ai/agent-skills
-claude plugin install blaxel
-```
-Run `/mcp` in Claude Code and sign in to the `plugin:blaxel:blaxel` server. Add the
-marketplace first: without it, the install fails with `Plugin "blaxel" not found in any
-configured marketplace`.
-
-### Codex plugin
-```shell
-codex plugin marketplace add blaxel-ai/agent-skills
-codex plugin add blaxel@blaxel
-codex mcp login blaxel
-```
-
-### Cursor plugin
-```shell
-cursor-agent plugin marketplace add https://github.com/blaxel-ai/agent-skills
-```
-Install **Blaxel** from the marketplace in Cursor, then approve the OAuth sign-in prompt.
-
-### npx skills
-```shell
-npx -y skills add blaxel-ai/agent-skills -g --all
-```
-Installs the skills only, without the MCP server.

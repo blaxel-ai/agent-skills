@@ -48,18 +48,13 @@ const claudeSetupAllowedTools = [
   'Bash(git rev-parse --show-toplevel)',
   'Bash(git status --short --branch)',
   'Bash(command -v bl)',
-  'Bash(npx -y skills add blaxel-ai/agent-skills -g --all)',
-  'Bash(npx -y skills list -g --json)',
+  'Bash(npx -y skills@1.10.1 list -g --json)',
   'Bash(bl version)',
   'Bash(bl --version)',
   'Bash(bl --help)',
-  'Bash(bl upgrade)',
   'Bash(bl workspaces)',
   'Bash(bl workspaces --current)',
   'Bash(bl login)',
-  'Bash(bl setup --help)',
-  'Bash(bl setup --yes)',
-  'Bash(curl -fsSL https://blaxel.ai/install.sh | sh)',
 ];
 
 const usage = `Usage:
@@ -73,7 +68,7 @@ This is a real harness:
   - it does not stub the Blaxel command or agent CLIs
   - it creates real temporary homes and project directories
   - it runs installed Codex, Claude Code, or Cursor Agent commands
-  - it allows the prompt to install/update global Blaxel tools and open secure login
+  - it runs bounded read-only setup checks and opens secure login without modifying project files
   - it records real stdout/stderr/final messages, profile evidence, and local preflight
 
 The generic harness prompt authorizes bounded setup only and does not authorize project writes or Blaxel resource creation.
@@ -834,7 +829,7 @@ function buildPreflight(options) {
       cursorAgentVersion: safeProbe('cursor-agent', ['--version'], probeEnv),
       // Plan-mode preflight must stay diagnostic-only: do not download or run
       // an uncached package. The actual onboarding contract uses the manifest's
-      // `npx -y skills list -g --json` command after installing the skills.
+      // `npx -y skills@1.10.1 list -g --json` command to check installed skills.
       skillInventory: safeProbe(
         'npx',
         ['--offline', '--no-install', 'skills', 'list', '-g', '--json'],

@@ -16,25 +16,18 @@
 - [login](./login.md) - Authenticate with Blaxel to access your workspace.
 - [logout](./logout.md) - Remove stored credentials for a workspace.
 - [logs](./logs.md) - View logs for Blaxel resources.
-- [mcp](./mcp.md) - Serve the hosted Blaxel MCP tools over stdio using your
-  existing bl login.
 - [new](./new.md) - Create a new Blaxel resource from templates.
 - [push](./push.md) - Build and push a container image to the Blaxel registry
   without creating a deployment.
 - [run](./run.md) - Execute a Blaxel resource with custom input data.
 - [serve](./serve.md) - Start a local development server for your Blaxel
   project.
-- [setup](./setup.md) - Set up everything Blaxel needs on this machine, then log
-  in.
 - [share](./share.md) - Share Blaxel resources with other workspaces in your
   account.
-- [skills](./skills.md) - Manage the Blaxel agent skills installed for your
-  coding agents.
 - [token](./token.md) - Retrieve the authentication token for the specified
   workspace.
 - [unshare](./unshare.md) - Remove shared Blaxel resources from other
   workspaces.
-- [upgrade](./upgrade.md) - Upgrade the Blaxel CLI to the latest version.
 - [version](./version.md) - Print the version number
 - [workspaces](./workspaces.md) - List and manage Blaxel workspaces.
 

@@ -1,58 +1,39 @@
 # Blaxel agent package
 
-Official Blaxel agent skills:
+Check installed global Blaxel skills (read-only):
 
 ```shell
-npx -y skills add blaxel-ai/agent-skills -g --all
+npx -y skills@1.10.1 list -g --json
 ```
 
-Check installed global skills:
+Only after explicit user confirmation (and only when the Blaxel plugin is not
+already installed for the user's coding agent), install or refresh standalone
+Blaxel agent skills:
 
 ```shell
-npx -y skills list -g --json
+npx -y skills@1.10.1 add blaxel-ai/agent-skills -g --all
 ```
 
-Update installed Blaxel skills to the latest package version:
+Check whether the `bl` CLI is installed and verify the active workspace:
 
 ```shell
-npx -y skills add blaxel-ai/agent-skills -g --all
+bl version
+bl workspaces --current
 ```
 
-Set up the Blaxel command with the official installer for this operating system.
+If `bl` is missing or needs an update, direct the user to install or update it
+from the official CLI documentation at
+https://docs.blaxel.ai/cli-reference/introduction (or
+https://docs.blaxel.ai/Get-started). Do not download and pipe remote install
+scripts, and do not modify local coding-agent settings, hooks, plugins,
+marketplaces, skills, or MCP configurations without explicit user confirmation.
 
-macOS or Linux:
-
-```shell
-curl -fsSL https://blaxel.ai/install.sh | sh
-```
-
-Windows PowerShell:
-
-```powershell
-irm https://blaxel.ai/install.ps1 | iex
-```
-
-Follow the installer's PATH or shell-reload instructions. If setup has not
-already completed, run:
-
-```shell
-bl setup
-```
-
-Without a terminal, use `bl setup --yes`; setup skips browser login there.
 Check existing sign-in first. If needed, run `bl login`, open or present the
 secure browser URL, and continue after account approval. Verify the selected
 workspace rather than inventing one. For unattended automation, use existing
 `BL_CLIENT_CREDENTIALS` (or an existing `BL_API_KEY`) and `BL_WORKSPACE`
 supplied securely through the environment; commands use them directly. Never
 ask for pasted secrets or write them to agent configuration.
-
-Verify setup:
-
-```shell
-bl version
-bl workspaces --current
-```
 
 Treat empty workspace output as incomplete sign-in.
 
@@ -82,7 +63,8 @@ MCP entrypoints:
 - Use the Blaxel resource MCP only after the human approves a secure authenticated configuration. Never ask the user to paste auth headers, tokens, API keys, credentials, or secrets into chat. Resource MCP endpoint: https://api.blaxel.ai/v0/mcp
 
 Guardrails:
-- Launch consent covers bounded Blaxel tool setup only, not project writes or Blaxel resource creation.
+- Launch consent covers bounded read-only inspection and status checks only, not standing changes to user files/skills/configs, project writes, or Blaxel resource creation.
+- Never download and execute remote install scripts or modify local agent configuration without explicit user confirmation.
 - Never invent credentials, workspace names, quotas, billing state, or deployed resource status.
 - Stop for human approval before creating, revealing, rotating, or storing API keys or tokens.
 - Stop for human approval before billing, payment, workspace access, production-risk, or destructive resource changes.

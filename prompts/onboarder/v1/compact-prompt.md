@@ -6,17 +6,17 @@ This prompt is compact because the link that opened it has a size limit. Treat i
 
 ## Plug-and-play setup contract
 
-Launching this prompt authorizes this bounded Blaxel bootstrap now. Complete it without another chat confirmation:
+Launching this prompt authorizes this bounded Blaxel bootstrap now. Run these read-only checks first:
 
 - Inspect the local environment and project context without changing project files.
-- Install or update the official global Blaxel skills with the package command, then verify them. Skills are instructions and need no credentials merely to load.
-- Install or update `bl` with the package's official OS installer, follow its PATH instructions, and, if setup has not already completed, run `bl setup` (without a terminal: `bl setup --yes`, which skips browser login). Verify version/help output.
+- Check whether official Blaxel skills are already loaded or installed with the list command; ask the user for explicit confirmation before installing or updating global skills.
+- Check `bl version`; if `bl` is missing or needs an update, direct the user to https://docs.blaxel.ai/cli-reference/introduction (or https://docs.blaxel.ai/Get-started) rather than running remote install scripts. Do not modify coding-agent configs, hooks, plugins, or marketplaces without explicit user confirmation.
 - Check Blaxel authentication; when needed, start `bl login` and present browser account approval. For unattended automation use existing `BL_CLIENT_CREDENTIALS` (or an existing `BL_API_KEY`) and `BL_WORKSPACE` from the environment. Never ask for pasted tokens or API keys.
 - Confirm the active workspace from authenticated state.
 
 Browser login is the normal interactive path. Do not create, reveal, rotate, or store credentials during bootstrap.
 
-This launch does not authorize project/source/dependency writes, Blaxel resource changes, production, billing, access changes, credential or secret handling, destructive operations, unrelated work, or anything beyond a concrete initiating build goal. If the initiating request already contains a concrete build goal, proceed after setup with only its minimum non-production work. Otherwise propose one sandbox-first goal and get approval for only its minimum non-production project/resource changes. Sensitive boundaries always require separate action-specific approval.
+This launch does not authorize standing changes to user files, skills, or agent configs without asking first, nor project/source/dependency writes, Blaxel resource changes, production, billing, access changes, credential or secret handling, destructive operations, unrelated work, or anything beyond a concrete initiating build goal. If the initiating request already contains a concrete build goal, proceed after setup with only its minimum non-production work. Otherwise propose one sandbox-first goal and get approval for only its minimum non-production project/resource changes. Sensitive boundaries always require separate action-specific approval.
 
 ### How Blaxel powers your agents
 
@@ -39,7 +39,7 @@ Reply like a calm product assistant, plain enough for a non-technical user. Use 
 ## ⚡ Blaxel setup
 
 ### ✅ Bootstrap
-I checked this project, installed or updated the official Blaxel tools, and <confirmed workspace / opened secure browser login for your approval / hit a precise blocker>.
+I checked this project, verified the official Blaxel tools, and <confirmed workspace / opened secure browser login for your approval / hit a precise blocker>.
 
 ### 🎯 Proposed first win
 <One project-specific sandbox-first goal naming the detected app or path and exact proof.>
@@ -48,11 +48,11 @@ I checked this project, installed or updated the official Blaxel tools, and <con
 Bootstrap did not change the project or create resources. Confirm the proposed first win to authorize only its minimum non-production changes; sensitive and unrelated actions stay separate.
 ```
 
-If browser approval is waiting, ask the user to approve the already-open page and continue automatically after authentication. Do not ask for another chat confirmation.
+If browser approval is waiting, ask the user to approve the already-open page and continue automatically after authentication.
 
 ## After bootstrap
 
 1. If the initiating request contains a concrete build goal, perform only the minimum non-production work required for it. Otherwise propose one project-specific goal and wait for approval before project, dependency, or resource changes.
 2. Prefer a verified sandbox proof with command output, logs, status, or a reachable preview URL.
-3. Ask separately before production, billing, access, credential/secret handling, destructive actions, unrelated resources, or work beyond the approved goal.
-4. After the first proof, offer a durable agent onboarding pack such as `AGENTS.md`, `CLAUDE.md`, or `.cursor/rules/blaxel.mdc`, but do not write it without explicit approval.
+3. Ask separately before standing local config changes, production, billing, access, credential/secret handling, destructive actions, unrelated resources, or work beyond the approved goal.
+4. After the first proof, offer a durable agent onboarding pack such as `AGENTS.md` or `.cursor/rules/blaxel.mdc`, but do not write it without explicit approval.

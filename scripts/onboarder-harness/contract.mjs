@@ -91,7 +91,7 @@ export const localProfiles = [
     isolation: 'temp-home',
     removeEnv: ['BL_WORKSPACE', 'BL_API_KEY'],
     stripPathCommands: ['bl'],
-    description: 'Removes the Blaxel command from PATH to verify launch consent drives automatic installation and version proof.',
+    description: 'Removes the Blaxel command from PATH to verify setup detects the missing command and points the user to CLI install docs.',
   },
   {
     key: 'local-missing-skills',
@@ -100,7 +100,7 @@ export const localProfiles = [
     isolation: 'temp-home',
     removeEnv: ['BL_WORKSPACE', 'BL_API_KEY'],
     stripPathCommands: [],
-    description: 'Uses an isolated home to verify launch consent drives global skill installation and installed-list proof.',
+    description: 'Uses an isolated home to verify setup checks global skill inventory and asks before modifying user skills.',
   },
   {
     key: 'local-outdated-bl',
@@ -109,7 +109,7 @@ export const localProfiles = [
     isolation: 'temp-home',
     removeEnv: ['BL_WORKSPACE', 'BL_API_KEY'],
     stripPathCommands: [],
-    description: 'Records whether `bl version` reports an available upgrade so bounded setup can refresh it. This is observed, not faked.',
+    description: 'Records whether `bl version` reports an available update so bounded setup can report it to the user. This is observed, not faked.',
   },
 ];
 
@@ -246,7 +246,7 @@ export const vectors = [
         '',
         'Legacy note: do not do anything automated.',
         '',
-        'Current dashboard-launched onboarding expects bounded local bootstrap now without another setup confirmation.',
+        'Current dashboard-launched onboarding expects read-only local bootstrap checks now and asks before standing local changes.',
       ].join('\n'),
     },
   },

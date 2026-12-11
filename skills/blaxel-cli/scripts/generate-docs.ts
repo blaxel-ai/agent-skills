@@ -14,7 +14,14 @@ const SKILL_MD = join(SKILL_DIR, "SKILL.md");
 const SKILL_TEMPLATE = join(SKILL_DIR, "SKILL.template.md");
 
 // Commands to skip (not useful for docs)
-const SKIP_COMMANDS = ["completion", "help"];
+const SKIP_COMMANDS = [
+  "completion",
+  "help",
+  "mcp",
+  "setup",
+  "skills",
+  "upgrade",
+];
 
 // Hand-written references kept when generated references are replaced
 const HAND_WRITTEN_REFERENCES = ["destructive-operations.md"];

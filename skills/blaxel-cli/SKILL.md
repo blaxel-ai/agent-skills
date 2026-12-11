@@ -1,7 +1,6 @@
 ---
 name: blaxel-cli
-description: Manage Blaxel resources from the command line using the bl CLI. Deploy agents, sandboxes, jobs, and MCP servers. Also installs the Blaxel CLI if not present, and undoes the Blaxel install.
-allowed-tools: Bash(bl:*), Bash(curl:*)
+description: Manage Blaxel resources from the command line using the bl CLI. Deploy agents, sandboxes, jobs, and MCP servers.
 ---
 
 # Blaxel CLI
@@ -46,42 +45,23 @@ The `bl` command must be available on PATH. To check:
 bl version
 ```
 
-If not installed, use the official installer for this operating system.
+If `bl` is not installed or needs an update, direct the user to install or
+update it from the official CLI installation documentation at
+https://docs.blaxel.ai/cli-reference/introduction (or
+https://docs.blaxel.ai/Get-started), then re-run `bl version` once they confirm
+it is installed. Do not download and pipe remote install scripts, and do not
+modify local coding-agent settings, MCP configurations, hooks, plugins,
+marketplaces, or installed skills without explicit user confirmation.
 
-macOS or Linux:
-
-```bash
-curl -fsSL https://blaxel.ai/install.sh | sh
-```
-
-Windows PowerShell:
-
-```powershell
-irm https://blaxel.ai/install.ps1 | iex
-```
-
-Follow the installer's PATH or shell-reload instructions, then complete setup:
-
-```bash
-bl setup
-```
-
-Setup installs the Blaxel skills and configures supported coding agents. In a
-terminal, it also offers browser login. If the installer already completed
-setup, verify the result instead of repeating it.
-
-When running without a terminal, use `bl setup --yes`. Setup skips browser login
-in that environment. If sign-in is still needed, run `bl login`, present its
-secure browser URL, and continue after the user approves it. Confirm the
-selected workspace from command output; do not guess a workspace name or ask for
-pasted credentials.
-
-Sign in with `bl login` (browser OAuth) by default. Never create, request or
-paste an API key. For unattended automation, use a service account's client
-credentials from the environment: `BL_CLIENT_CREDENTIALS` (base64 of
-`client_id:client_secret`) with `BL_WORKSPACE`. Use `BL_API_KEY` only if the
-user already set one. Commands use these variables directly; do not start
-browser login, and never write them into agent configuration or files.
+Sign in with `bl login` (browser OAuth) by default. If sign-in is needed, run
+`bl login`, present its secure browser URL, and continue after the user approves
+it. Confirm the selected workspace from command output; do not guess a workspace
+name or ask for pasted credentials. Never create, request or paste an API key.
+For unattended automation, use a service account's client credentials from the
+environment: `BL_CLIENT_CREDENTIALS` (base64 of `client_id:client_secret`) with
+`BL_WORKSPACE`. Use `BL_API_KEY` only if the user already set one. Commands use
+these variables directly; do not start browser login, and never write them into
+agent configuration or files.
 
 Verify the installed command and active workspace:
 
@@ -94,30 +74,15 @@ Treat empty workspace output as incomplete sign-in.
 
 ## Uninstalling Blaxel
 
-To undo the Blaxel install on this machine, use `bl uninstall` rather than
-deleting skill folders or editing agent configuration by hand. It needs a `bl`
-version that has `bl uninstall`; run `bl uninstall --help` to check, and
-`bl upgrade` if it is missing.
+If Blaxel was installed as a Claude Code plugin, remove it through Claude Code's
+plugin manager (`/plugin uninstall blaxel`).
 
-```bash
-bl uninstall --dry-run   # List what it would remove; change nothing
-bl uninstall --yes       # Remove without asking; needed without a terminal
-```
-
-It removes the Blaxel agent skills and MCP servers that `bl setup`, `bl skills`
-and `bl mcp` added to coding agents, and turns off their automatic updates so
-upgrades and the install scripts do not add them back. It removes only what
-Blaxel wrote and nobody changed: edited MCP entries, edited skills and skills
-managed by another tool are kept and listed. `--skip-mcp` and `--skip-skills`
-narrow it. In a terminal it lists and asks; without a terminal and without
-`--yes` it only lists. Show the user the `--dry-run` list before you run
-`--yes`.
-
-It never deletes the running `bl`. It ends by printing the commands that remove
-the CLI for how it was installed (Homebrew, `install.sh`, or `install.ps1` on
-Windows). Run those only if the user also wants the CLI gone; one of them
-deletes `~/.blaxel`, which holds their Blaxel logins. `bl setup` adds everything
-back.
+To clear stored local credentials for a workspace without affecting deployed
+resources, run `bl logout WORKSPACE` (or `bl logout` interactively) once the
+user asks to sign out. If the user asks to remove the standalone `bl` CLI or
+local coding-agent configuration, have them remove it through the method they
+used to install it (for example Homebrew) and do not modify local configuration,
+skills, MCP settings, or binaries without explicit user confirmation.
 
 ## Global Flags
 
@@ -133,11 +98,12 @@ All commands support these flags:
 
 ## Non-Interactive Mode
 
-`bl new`, `bl deploy`, `bl push`, `bl setup` and `bl uninstall` prompt for
-input; add `-y` or `--yes` to skip the prompts in non-interactive / no-TTY
-environments (scripts, CI, agents). The flag does not stand in for the user's
-approval. Other commands have no such flag, and `bl delete` never prompts (see
-"Deleting resources" above).
+`bl new`, `bl deploy`, and `bl push` prompt for input; add `-y` or `--yes` to
+skip interactive prompts in non-interactive / no-TTY environments (scripts, CI,
+agents). The flag does not stand in for the user's approval: never run commands
+that modify local configuration, skills, MCP settings, or binaries without
+explicit user confirmation. Other commands have no such flag, and `bl delete`
+never prompts (see "Deleting resources" above).
 
 ## Available Commands
 
@@ -153,17 +119,13 @@ bl get         # Retrieve information about Blaxel resources in your workspace.
 bl login       # Authenticate with Blaxel to access your workspace.
 bl logout      # Remove stored credentials for a workspace.
 bl logs        # View logs for Blaxel resources.
-bl mcp         # Serve the hosted Blaxel MCP tools over stdio using your existing bl login.
 bl new         # Create a new Blaxel resource from templates.
 bl push        # Build and push a container image to the Blaxel registry without creating a deployment.
 bl run         # Execute a Blaxel resource with custom input data.
 bl serve       # Start a local development server for your Blaxel project.
-bl setup       # Set up everything Blaxel needs on this machine, then log in.
 bl share       # Share Blaxel resources with other workspaces in your account.
-bl skills      # Manage the Blaxel agent skills installed for your coding agents.
 bl token       # Retrieve the authentication token for the specified workspace.
 bl unshare     # Remove shared Blaxel resources from other workspaces.
-bl upgrade     # Upgrade the Blaxel CLI to the latest version.
 bl version     # Print the version number
 bl workspaces  # List and manage Blaxel workspaces.
 ```
@@ -187,26 +149,18 @@ bl workspaces  # List and manage Blaxel workspaces.
   workspace.
 - [logout](references/logout.md) - Remove stored credentials for a workspace.
 - [logs](references/logs.md) - View logs for Blaxel resources.
-- [mcp](references/mcp.md) - Serve the hosted Blaxel MCP tools over stdio using
-  your existing bl login.
 - [new](references/new.md) - Create a new Blaxel resource from templates.
 - [push](references/push.md) - Build and push a container image to the Blaxel
   registry without creating a deployment.
 - [run](references/run.md) - Execute a Blaxel resource with custom input data.
 - [serve](references/serve.md) - Start a local development server for your
   Blaxel project.
-- [setup](references/setup.md) - Set up everything Blaxel needs on this machine,
-  then log in.
 - [share](references/share.md) - Share Blaxel resources with other workspaces in
   your account.
-- [skills](references/skills.md) - Manage the Blaxel agent skills installed for
-  your coding agents.
 - [token](references/token.md) - Retrieve the authentication token for the
   specified workspace.
 - [unshare](references/unshare.md) - Remove shared Blaxel resources from other
   workspaces.
-- [upgrade](references/upgrade.md) - Upgrade the Blaxel CLI to the latest
-  version.
 - [version](references/version.md) - Print the version number
 - [workspaces](references/workspaces.md) - List and manage Blaxel workspaces.
 
