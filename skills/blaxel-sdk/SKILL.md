@@ -442,6 +442,8 @@ Do not re-clone a repo and re-run `npm install` on every cold boot. The sandbox 
 - Agent Drive: shared filesystem mountable into running sandboxes (private preview). Good for state shared across several sandboxes.
 - Template images: bake heavy dependencies into a custom sandbox image so cold boots start pre-installed.
 
+When many sandboxes read the same large dataset built once (code index, source tree), read [references/shared-read-data.md](references/shared-read-data.md) before choosing. Volumes attach to one sandbox, images over 3 GB may not start on Mark 3.0, and data copied in at runtime costs sandbox memory.
+
 Also remember: idle sandboxes go to standby (no memory charge, only snapshot storage; resumes in <25ms). Prefer letting a sandbox idle with a `ttl-idle` policy over deleting and rebuilding it on every session.
 
 ### Disable process log export
@@ -463,6 +465,7 @@ You lose the process logs in the Blaxel Console; reading logs through the SDK/AP
 | One `fs.write` per file for many files | restore takes minutes (N network round trips) | zip + `writeBinary` + unzip (2 calls); `writeTree` for small sets |
 | Verbose stdout with log export left on | CPU spikes during compiles/heavy output | `SANDBOX_DISABLE_PROCESS_LOGGING=true` or workspace toggle; also lower app verbosity |
 | Deleting sandboxes on idle | cold rebuild on every return visit | let standby handle idleness; use a `ttl-idle` policy for cleanup |
+| Baking a large shared dataset into the image, or copying it in at runtime | image over 3 GB that may not start, full rebuild per change, or memory sized to the data | see [references/shared-read-data.md](references/shared-read-data.md) |
 
 ## Agent Drive (shared filesystem)
 
@@ -717,6 +720,7 @@ Read individual SDK files for detailed explanations and code examples:
 
 - ./references/sdk-python.md
 - ./references/sdk-typescript.md
+- ./references/shared-read-data.md (choosing storage for data many sandboxes read)
 
 Each SDK README contains:
 - An overview of the SDK
