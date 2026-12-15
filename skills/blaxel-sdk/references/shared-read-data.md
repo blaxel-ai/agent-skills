@@ -8,7 +8,7 @@ Full docs page: https://docs.blaxel.ai/Sandboxes/Shared-read-data
 
 Stop at the first match:
 
-1. Data changes often, or many sandboxes read it at once: Agent Drive, mounted `readOnly` in readers.
+1. Data changes often, or many sandboxes read it at once, and reads are mostly large files: Agent Drive, mounted `readOnly` in readers. For a hot path of many small-file reads (`rg`, `grep`, an index), test first and consider a volume or the image.
 2. Data plus the rest of the image stays under 3 GB and changes rarely: bake it into the image.
 3. Each sandbox needs its own writable copy or local-disk reads, and few sandboxes run at once: one volume per sandbox, created from a volume template.
 4. Sandboxes also need a warm process (index server already loaded): prepare one sandbox and fork it. Keep the data in the image or on a drive, not copied in at runtime.
@@ -29,7 +29,7 @@ Never copy a large dataset into the sandbox filesystem at runtime. Runtime write
 
 - Use when many readers share one copy and the data changes while they run. Mount on a running sandbox: `sandbox.drives.mount({ driveName, mountPath, readOnly: true })`.
 - Limits: private preview, `us-was-1` only, drive and sandbox in the same region. Reads go over the network; each mount caches only 128 MB locally. Many small random reads (`rg`, `grep`, `cat` over thousands of files, an index that seeks across a big file) are the worst case. Each mount uses about 180 MB of sandbox memory and is refused without it. Writes are visible to other sandboxes only after `close()` or `fsync()`.
-- Read speed: PLACEHOLDER, measured numbers are pending. Until they land, tell the user to test their own read pattern on a drive before ruling it in or out. Do not quote a speed.
+- Read speed: every file open is a network round trip, even when warm, so tools that open thousands of small files (`rg`, `grep`, an index) run noticeably slower than on a volume; large sequential reads are slower too; concurrent readers barely slow each other. Recommend a drive to share data; for a hot small-file read path, have the user test it and consider a volume or the image.
 - Cost: one stored copy whatever the number of readers. No fixed size.
 
 ### Volume per sandbox from a template
