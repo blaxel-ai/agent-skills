@@ -6,12 +6,12 @@ Full docs page: https://docs.blaxel.ai/Sandboxes/Shared-read-data
 
 ## Decision guide
 
-Stop at the first match:
+Pick the storage with 1 to 3, stopping at the first match, then check 4:
 
-1. Data changes often, or many sandboxes read it at once, and reads are mostly large files: Agent Drive, mounted `readOnly` in readers. For a hot path of many small-file reads (`rg`, `grep`, an index), test first and consider a volume or the image.
+1. Agent Drive is enabled for the workspace and the sandboxes run in `us-was-1`, and the data changes often or many sandboxes read it at once, and reads are mostly large files: Agent Drive, mounted `readOnly` in readers. For a hot path of many small-file reads (`rg`, `grep`, an index), test first and consider a volume or the image.
 2. Data plus the rest of the image stays under 3 GB and changes rarely: bake it into the image.
 3. Each sandbox needs its own writable copy or local-disk reads, and few sandboxes run at once: one volume per sandbox, created from a volume template.
-4. Sandboxes also need a warm process (index server already loaded): prepare one sandbox and fork it. Keep the data in the image or on a drive, not copied in at runtime.
+4. Whatever the storage, if sandboxes also need a warm process (index server already loaded): prepare one sandbox and fork it. Keep the data in the image or on a drive, not copied in at runtime.
 
 Never copy a large dataset into the sandbox filesystem at runtime. Runtime writes live in a RAM-backed writable layer (`tmpfs`): 60 GB of data needs more than 60 GB of sandbox memory, in every sandbox and every fork.
 
@@ -28,6 +28,7 @@ Never copy a large dataset into the sandbox filesystem at runtime. Runtime write
 ### Agent Drive
 
 - Use when many readers share one copy and the data changes while they run. Mount on a running sandbox: `sandbox.drives.mount({ driveName, mountPath, readOnly: true })`.
+- `readOnly` only applies to the mount: by default any workload in the workspace can still write to the drive through its API. To restrict writes to the builder, set drive permissions (`read-write` for the builder's labels, `read` for readers).
 - Limits: private preview, `us-was-1` only, drive and sandbox in the same region. Reads go over the network; each mount caches only 128 MB locally. Many small random reads (`rg`, `grep`, `cat` over thousands of files, an index that seeks across a big file) are the worst case. Each mount uses about 180 MB of sandbox memory and is refused without it. Writes are visible to other sandboxes only after `close()` or `fsync()`.
 - Read speed: every file open is a network round trip, even when warm, so tools that open thousands of small files (`rg`, `grep`, an index) run noticeably slower than on a volume; large sequential reads are slower too; concurrent readers barely slow each other. Recommend a drive to share data; for a hot small-file read path, have the user test it and consider a volume or the image.
 - Cost: one stored copy whatever the number of readers. No fixed size.
